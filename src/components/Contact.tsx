@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type ChangeEvent } from 'react'
 import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react'
 import image1 from '../assets/images-self/image1.jpg'
-import { images } from '../data/images'
 import { contactInfo } from '../data/contact'
 import SectionHeader from './SectionHeader'
 import ImageContentSection, {
