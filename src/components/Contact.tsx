@@ -40,6 +40,12 @@ const initialForm: FormData = {
   message: '',
 }
 
+const emailJsConfig = {
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+}
+
 function validate(data: FormData): FormErrors {
   const errors: FormErrors = {}
 
@@ -118,17 +124,29 @@ export default function Contact() {
       return
     }
 
+    if (
+      !emailJsConfig.serviceId ||
+      !emailJsConfig.templateId ||
+      !emailJsConfig.publicKey
+    ) {
+      setSubmitError(
+        'The enquiry form is not configured yet. Please contact us directly.',
+      )
+      return
+    }
+
     setIsSending(true)
 
     try {
       await emailjs.sendForm(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        emailJsConfig.serviceId,
+        emailJsConfig.templateId,
         formRef.current,
-        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY },
+        { publicKey: emailJsConfig.publicKey },
       )
       setSubmitted(true)
-    } catch {
+    } catch (error) {
+      console.error('EmailJS failed to send the enquiry:', error)
       setSubmitError(
         'We could not send your enquiry right now. Please try again or contact us directly.',
       )
