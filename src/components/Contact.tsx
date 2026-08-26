@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ChangeEvent } from 'react'
+import { useRef, useState, type FormEvent, type ChangeEvent } from 'react'
+import emailjs from '@emailjs/browser'
 import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react'
 import image1 from '../assets/images-self/image1.jpg'
 import { contactInfo } from '../data/contact'
@@ -74,7 +75,10 @@ function FieldError({ message }: { message?: string }) {
 }
 
 export default function Contact() {
+  const formRef = useRef<HTMLFormElement>(null)
   const [submitted, setSubmitted] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [form, setForm] = useState<FormData>(initialForm)
   const [errors, setErrors] = useState<FormErrors>({})
   const [touched, setTouched] = useState<Partial<Record<keyof FormData, boolean>>>({})
@@ -103,14 +107,33 @@ export default function Contact() {
     })
   }
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const validationErrors = validate(form)
     setErrors(validationErrors)
     setTouched({ name: true, phone: true, email: true, service: true })
+    setSubmitError('')
 
-    if (Object.keys(validationErrors).length === 0) {
+    if (Object.keys(validationErrors).length > 0 || !formRef.current) {
+      return
+    }
+
+    setIsSending(true)
+
+    try {
+      await emailjs.sendForm(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        formRef.current,
+        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY },
+      )
       setSubmitted(true)
+    } catch {
+      setSubmitError(
+        'We could not send your enquiry right now. Please try again or contact us directly.',
+      )
+    } finally {
+      setIsSending(false)
     }
   }
 
@@ -220,7 +243,12 @@ export default function Contact() {
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <form
+                  ref={formRef}
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="space-y-4"
+                >
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <label
@@ -333,11 +361,18 @@ export default function Contact() {
                     />
                   </div>
 
+                  {submitError && (
+                    <p role="alert" className="text-sm font-medium text-red-600">
+                      {submitError}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
+                    disabled={isSending}
                     className="btn-shimmer inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-bold text-gray-900 shadow-md transition hover:bg-gold-light sm:w-auto"
                   >
-                    Send Enquiry
+                    {isSending ? 'Sending...' : 'Send Enquiry'}
                     <Send className="h-4 w-4" />
                   </button>
                 </form>

@@ -20,6 +20,10 @@ npm run build
 npm run preview
 ```
 
+## EmailJS Setup
+
+Copy `.env.example` to `.env.local` and replace the placeholder values with your EmailJS Service ID, Template ID, and Public Key. Configure the EmailJS template to use the form variables `name`, `phone`, `email`, `service`, and `message`, then set the template recipient to `infoshinenestcleaning@gmail.com`.
+
 ## Customisation
 
 - **Logo**: Replace `public/logo.png` with your logo
