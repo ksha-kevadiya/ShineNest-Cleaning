@@ -58,7 +58,7 @@ function validate(data: FormData): FormErrors {
   const phoneClean = data.phone.replace(/\s/g, '')
   if (!phoneClean) {
     errors.phone = 'Phone number is required'
-  } else if (!/^(\+61|0)\d{8,10}$/.test(phoneClean)) {
+  } else if (!/^0\d{9}$/.test(phoneClean)) {
     errors.phone = 'Enter a valid Australian phone number (e.g. 0481 333 549)'
   }
 
@@ -93,8 +93,10 @@ export default function Contact() {
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target
+    const nextValue =
+      name === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value
     setForm((prev) => {
-      const updated = { ...prev, [name]: value }
+      const updated = { ...prev, [name]: nextValue }
       if (touched[name as keyof FormData]) {
         setErrors(validate(updated))
       }
@@ -300,6 +302,9 @@ export default function Contact() {
                         id="phone"
                         name="phone"
                         type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        pattern="[0-9]*"
                         value={form.phone}
                         onChange={handleChange}
                         onBlur={handleBlur}
