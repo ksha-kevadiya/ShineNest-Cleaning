@@ -10,16 +10,16 @@ export default function Process() {
       id="process"
       image={image16}
       overlay="text-shadow"
-      className="py-12 sm:py-16"
+      className="bg-forest py-12 sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <AnimatedSection>
           <SectionHeader
             label="Simple Process"
-            labelClassName="text-black"
+            labelClassName="text-white"
             title="How It Works"
             description="Getting a spotless space is easy. From quote to clean, we handle everything so you can relax."
-            descriptionClassName="font-bold !text-black"
+            light
           />
         </AnimatedSection>
 
